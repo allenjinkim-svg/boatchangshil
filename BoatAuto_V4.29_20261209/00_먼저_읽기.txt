@@ -1,0 +1,26 @@
+모형선 자율주행 BoatAuto V4.29 + Mac 프로그램 1.33  (2026-12-09)
+
+폴더
+  firmware/boat_auto/      ESP32 펌웨어 (Arduino IDE로 이 폴더를 열어 업로드). README에 배선·동작·PID 정리
+  mac/boat_auto_mac/       MacBook 조종·센서 표시·주행 기록·기록 분석 (start.command 더블클릭)
+  참고_V4_이전문서/        폰 앱 1.4 + 회전 탐색 V4 시절 설명, 2026-12-02 watchdog 기록
+  01_인수인계_현재상태.txt  다음 작업(새 채팅 포함)에 그대로 넘길 요약
+  02_변경이력.txt           버전별 변경
+  03_시간측정_실험.txt      수동/자율에서 어디가 지연되는지 나눠 재는 실험 절차
+  04_PID_튜닝_가이드.txt    Kp/Ki/Kd가 하는 일과 증상별 조정
+  05_회전_실험_가이드.txt   45°/90°/180° 회전값 맞추는 법 (V4.18)
+
+사용 순서
+  1. 펌웨어 업로드 → 시리얼 115200에서 "# BOAT_AUTO V4.29 pid3 W2100 L180 GO1s PERF BRK1s FB1 CTR12 RET TURNTEST360 SCAN360 LITE REV% SKIP200 RT2 P15 ARR360 LEDC ISR S1600/1750 LIM1100-1900 DZ60 STOP1000+REV ..." 확인
+  2. 폰 앱 연결은 끊고, Mac에서 start.command → BOAT_AUTO 검색 → 연결
+     (처음 실행 때 인터넷 필요, macOS Bluetooth 권한 허용)
+  3. 거리 5개가 들어오는지 확인 → 배를 고정하고 프로펠러 시험(양쪽 전진, 양쪽 후진, 한쪽씩)
+  4. 수로에 대략 평행하게 놓고 "출발" (Space/Esc = 모터 정지)
+  4-1. 회전 실험: 오른쪽 '회전 실험' 패널 → 05_회전_실험_가이드.txt
+  5. 주행 후 터미널에서  .venv/bin/python analyze_run.py   → 최근 기록 요약과 PID 조정 방향
+  설정: mac/boat_auto_mac/settings.txt 를 메모장으로 고치면 연결할 때 자동으로 보드에 전송
+  6. 기록 파일: mac/boat_auto_mac/logs/boat_날짜_시간.csv (연결할 때마다 새 파일)
+
+확인 상태
+  통과: C++ 호스트 검사 15종(sh tests/run_all.sh), 스케치 문법(가짜 아두이노 헤더), Mac 프로토콜·BLE 스레드(가짜 BLE)·화면 로직(가짜 Tk)·기록 분석
+  미확인: ESP32 실제 컴파일, Mac에서 실제 Bluetooth 연결과 화면, 물 위 주행

@@ -1,0 +1,25 @@
+Observed on the user's ESP32 with bootdiag2 paced1 firmware, 2026-12-02.
+
+E (11888) task_wdt: Task watchdog got triggered.
+E (11888) task_wdt:  - IDLE0 (CPU 0)
+E (11888) task_wdt: Tasks currently running:
+E (11888) task_wdt: CPU 0: btController
+E (11888) task_wdt: CPU 1: loopTask
+E (11888) task_wdt: Aborting.
+Backtrace: 0x4000bfed:0x3ffcdcd0 0x400944da:0x3ffcdce0 0x40093ffc:0x3ffcdd00 0x400ee301:0x3ffcdd40 0x40174bb2:0x3ffcdd60 0x4009424d:0x3ffcdd90
+
+Exact matching uploaded ELF SHA256:
+e54b6a941c4c08cc05a3feb454e750b540c37af1e6dc3de37cf2846a0a3696cf
+Cache path: ~/Library/Caches/arduino/sketches/8F3574B6747088FA6F318C8866EC2CC7/boat_auto.ino.elf
+
+Decoded using the installed Xtensa addr2line:
+0x400944da vPortClearInterruptMaskFromISR / vPortExitCritical
+0x40093ffc xQueueReceive
+0x400ee301 queue_recv_hlevel_wrapper (bt.c)
+0x40174bb2 btdm_controller_task
+0x4009424d vPortTaskWrapper
+
+Confirmed: IDLE0 was starved long enough to trip the task watchdog, and the board aborted/rebooted, losing BLE.
+Not proven from one captured stack: btController itself consumed the entire watchdog interval. The displayed task is the one interrupted at the panic instant.
+
+Scheduling correction under test: keep custom control work off Bluetooth CPU0, always block after each control iteration (skip missed deadlines instead of replaying them), avoid unchanged PWM register writes, and record actual control work times. Keep all task/interrupt/heartbeat watchdog protections enabled.
